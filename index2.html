@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AudioContext Replay Example</title>
+</head>
+<body>
+    <h2>Play Sound Example</h2>
+    <button onclick="playSound()">Play Sound</button>
+
+    <script>
+        // Create AudioContext once
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Create a buffer once and reuse it
+        let soundBuffer = null;
+
+        // Generate a simple sine wave buffer
+        function createSoundBuffer() {
+            const duration = 1; // seconds
+            const sampleRate = audioContext.sampleRate;
+            const frameCount = sampleRate * duration;
+
+            const buffer = audioContext.createBuffer(1, frameCount, sampleRate);
+            const data = buffer.getChannelData(0);
+
+            for (let i = 0; i < frameCount; i++) {
+                data[i] = Math.sin(2 * Math.PI * 440 * i / sampleRate); // 440Hz tone
+            }
+
+            return buffer;
+        }
+
+        // Initialize buffer once
+        soundBuffer = createSoundBuffer();
+
+        // Play sound using the existing buffer
+        function playSound() {
+            const source = audioContext.createBufferSource();
+            source.buffer = soundBuffer;
+            source.connect(audioContext.destination);
+            source.start();
+        }
+    </script>
+</body>
+</html>
